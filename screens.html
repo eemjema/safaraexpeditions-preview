@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- SCREENS: designer furniture, not the product. Any page of this project at mobile 390×844, tablet 820×1180 and desktop 1440×900,
+     each the page itself in an iframe at its true width, scaled down. Usage: screens.html?p=variants/a-utulivu/index.html -->
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Screens · Safara Expeditions</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { background: #1a1917; color: #cfcac0; font: 13px/1.5 -apple-system, system-ui, sans-serif; min-height: 100vh; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 20px;
+  background: #0f0f0e; font: 10.5px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.top a { color: #9b978d; text-decoration: none; border: 1px solid transparent; padding: 5px 7px; border-radius: 4px; }
+.top a:hover { color: #f3efe6; } .top .on { color: #f3efe6; border-color: #d49a7e66; }
+.top .d { color: #d49a7e; border: 1px dashed #d49a7e88; padding: 4px 6px; border-radius: 4px; } .top .sp { flex: 1; }
+.top .grp { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; } .top .grp > span { color: #5e5b55; margin-right: 4px; }
+.top select { font: inherit; text-transform: none; letter-spacing: 0; color: #f3efe6; background: #1c1b19; border: 1px solid #3a3833; border-radius: 4px; padding: 3px 4px; max-width: 200px; }
+.stage { display: flex; gap: 36px; align-items: flex-start; padding: 30px 28px 60px; overflow-x: auto; }
+.dev { flex: none; } .dev .lab { display: flex; justify-content: space-between; gap: 12px; font: 10.5px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: #8a867d; margin-bottom: 10px; }
+.dev .lab a { color: #8a867d; } .dev .lab a:hover { color: #f3efe6; }
+.frame { position: relative; overflow: hidden; background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px #33312c, 0 30px 60px -30px #000; }
+.dev.phone .frame { border-radius: 30px; box-shadow: 0 0 0 8px #0b0b0a, 0 0 0 9px #3a3833, 0 30px 60px -30px #000; }
+.frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html" style="color:#f3efe6">← All five designs</a><span class="d">Screens</span>
+<span class="grp" id="dirs"><span>Design</span></span><span class="grp" id="pages"><span>Page</span></span><span class="sp"></span><span class="grp" id="scale"><span>Size</span></span>
+<span class="grp"><span>Palette</span><select id="pal"></select></span><span class="grp"><span>Type</span><select id="fnt"></select></span></div>
+<div class="stage" id="stage"></div>
+<script src="assets/palettes.js"></script>
+<script>
+var DIRS = [["a-utulivu", "A \u00b7 Utulivu"], ["b-filamu", "B \u00b7 Filamu"], ["c-herufi", "C \u00b7 Herufi"], ["d-njia-nne", "D \u00b7 Njia Nne"], ["e-lenzi", "E \u00b7 Lenzi"]], PAGES = [["index.html", "Home"], ["safaris.html", "Safaris"], ["safari.html", "A safari"], ["photography.html", "Photography"], ["journal.html", "Journal"], ["journal-post.html", "A journal post"], ["agents.html", "Agents and brands"], ["about.html", "About"], ["contact.html", "Plan your safari"]];
+var DEVICES = [['phone', 'Mobile', 390, 844], ['tablet', 'Tablet', 820, 1180], ['desktop', 'Desktop', 1440, 900]];
+var q = new URLSearchParams(location.search), page = q.get('p') || 'variants/' + DIRS[0][0] + '/index.html', zoom = q.get('z') || 'fit',
+    palette = q.get('palette') || 'default', font = q.get('font') || 'default';
+function url(over) { var n = new URLSearchParams({p: page, z: zoom, palette: palette, font: font}); Object.keys(over).forEach(function (k) { n.set(k, over[k]); }); return '?' + n.toString(); }
+function group(id, items, current, key) {
+  var el = document.getElementById(id);
+  items.forEach(function (it) { var a = document.createElement('a'), over = {}; over[key] = it[0]; a.href = url(over); a.textContent = it[1]; if (it[0] === current) { a.className = 'on'; } el.appendChild(a); });
+}
+var cur = page.split('/'), cdir = cur[1], cpage = cur[2];
+group('dirs', DIRS.map(function (d) { return ['variants/' + d[0] + '/' + cpage, d[1]]; }), page, 'p');
+group('pages', PAGES.map(function (p) { return ['variants/' + cdir + '/' + p[0], p[1]]; }), page, 'p'); group('scale', [['fit', 'Fit'], ['tall', 'Tall']], zoom, 'z');
+function fill(id, list, current, key) {
+  var sel = document.getElementById(id);
+  sel.innerHTML = '<option value="default">Direction default</option>' + list.map(function (p) { return '<option value="' + p.key + '"' + (p.key === current ? ' selected' : '') + '>' + p.name + '</option>'; }).join('');
+  sel.addEventListener('change', function () { var over = {}; over[key] = sel.value; location.search = url(over); });
+}
+fill('pal', window.GT_PALETTES, palette, 'palette'); fill('fnt', window.GT_FONTS, font, 'font');
+document.documentElement.removeAttribute('data-palette'); document.documentElement.removeAttribute('data-font');
+var stage = document.getElementById('stage'), src = page + '?palette=' + palette + '&font=' + font, avail = window.innerHeight - 140;
+DEVICES.forEach(function (d) {
+  var h = zoom === 'tall' ? d[3] * 2.2 : d[3], s = Math.min(1, avail / d[3]) * (d[0] === 'phone' ? .82 : .62), wrap = document.createElement('div');
+  wrap.className = 'dev ' + d[0];
+  wrap.innerHTML = '<div class="lab"><span>' + d[1] + ' · ' + d[2] + '×' + d[3] + '</span><a href="' + src + '" target="_blank">Open ↗</a></div>' +
+    '<div class="frame" style="width:' + Math.round(d[2] * s) + 'px;height:' + Math.round(h * s) + 'px"><iframe src="' + src + '" style="width:' + d[2] + 'px;height:' + h + 'px;transform:scale(' + s + ')"></iframe></div>';
+  stage.appendChild(wrap);
+});
+</script>
+</body>
+</html>
